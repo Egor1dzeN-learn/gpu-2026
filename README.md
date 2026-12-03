@@ -31,10 +31,34 @@ build\tasks\lab_1\lab_1.exe
 
 Для Matmul собрать `cmake --build build --target lab_2` и запустить `build\tasks\lab_2\lab_2.exe`. Для быстрого запуска передать максимальный размер, например `lab_2.exe 512`.
 
+Для лабораторных 3 и 4 используется Ascend C CPU Debug в Linux или WSL. Если открыт Git Bash (`MINGW64`), сначала запусти Ubuntu:
+
+```bash
+wsl.exe -d Ubuntu-24.04
+```
+
+Следующие команды выполняются в Ubuntu WSL. Для локального CANN Toolkit 8.5.0 и этого расположения репозитория:
+
+```bash
+cd '/mnt/d/ННГУ/gpu_2026'
+cann_root="$PWD/cmake-build-release/ascendc-deps/toolkit"
+export LD_LIBRARY_PATH="$cann_root/lib64:$cann_root/tools/simulator/Ascend910B1/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+cmake -S . -B cmake-build-release/ascendc-labs -DGPU2026_ASCEND_CPU_DEBUG=ON \
+    -DCANN_ROOT="$cann_root" -DCMAKE_BUILD_TYPE=Debug &&
+cmake --build cmake-build-release/ascendc-labs &&
+ctest --test-dir cmake-build-release/ascendc-labs -V
+```
+
+CTest запускает весь набор размеров обеих лабораторных. На больших матрицах Matmul в CPU Debug может выполняться долго.
+
+Для установленного CANN укажи его каталог в `CANN_ROOT` и предварительно выполни `source` для `set_env.sh` из этой установки.
+
 ## Отчёты
 
 - [Лабораторная работа 1. Softmax](docs/lab_1/README.md)
 - [Лабораторная работа 2. Matmul](docs/lab_2/README.md)
+- [Лабораторная работа 3. GELU](docs/lab_3/README.md)
+- [Лабораторная работа 4. Matmul на Ascend C](docs/lab_4/README.md)
 
 # Задачи
 
@@ -161,9 +185,13 @@ Softmax рассматривается построчно. Для матрицы
   - register blocking.
 - cuBLAS (SGEMM).
 
-## 5. Лабораторная работа 3
+## 5. Лабораторная работа 3. GELU
 
-TBD.
+`Y = GELU(X)`. Версии на Ascend C: naive kernel и UB tiling. Встроенный `AscendC::Gelu` допускается только как эталон. [Функция ошибок](https://en.wikipedia.org/wiki/Error_function)
+
+## 6. Лабораторная работа 4*. Matmul
+
+`C = A * B`. Версия на Ascend C: naive kernel. В собственной реализации можно использовать `AscendC::Mmad`. Высокоуровневый `AscendC::Matmul` допускается только как эталон. [Умножение матриц](https://en.wikipedia.org/wiki/Matrix_multiplication)
 
 ## 7. Требования к измерениям
 
